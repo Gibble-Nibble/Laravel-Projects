@@ -13,7 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(
-            fn (Request $request) => route($request->is('tfa8/*') ? 'tfa8.login' : 'tsa4.login'),
+            fn (Request $request) => route(match (true) {
+                $request->is('tfa8/*') => 'tfa8.login',
+                $request->is('final-project*') => 'final-project.login',
+                default => 'tsa4.login',
+            }),
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

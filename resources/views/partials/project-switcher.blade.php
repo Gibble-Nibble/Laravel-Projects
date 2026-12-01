@@ -9,6 +9,7 @@
         <li><a class="dropdown-item" href="{{ route('tfa8.home') }}">TFA8 - Authenticated POS App</a></li>
         <li><a class="dropdown-item" href="{{ route('tsa3.home') }}">TSA3 - Tasks for Today</a></li>
         <li><a class="dropdown-item" href="{{ route('tsa4.home') }}">TSA4 - Task Management</a></li>
+        <li><a class="dropdown-item" href="{{ route('final-project.login') }}">Final Project - Complete POS</a></li>
         <li><hr class="dropdown-divider"></li>
         <li><a class="dropdown-item" href="{{ route('projects.index') }}">All projects</a></li>
     </ul>

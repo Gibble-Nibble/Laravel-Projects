@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\FinalProjectUser;
 use App\Models\Tfa8User;
 use App\Models\Tsa4User;
 use App\Models\User;
@@ -52,6 +53,10 @@ return [
             'driver' => 'session',
             'provider' => 'tsa4_users',
         ],
+        'final_project' => [
+            'driver' => 'session',
+            'provider' => 'final_project_users',
+        ],
     ],
 
     /*
@@ -83,6 +88,10 @@ return [
         'tsa4_users' => [
             'driver' => 'eloquent',
             'model' => Tsa4User::class,
+        ],
+        'final_project_users' => [
+            'driver' => 'eloquent',
+            'model' => FinalProjectUser::class,
         ],
 
         // 'users' => [

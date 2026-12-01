@@ -117,6 +117,18 @@
                         </article>
                     </a>
                 </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ route('final-project.home') }}" class="text-decoration-none text-dark">
+                        <article class="card project-card h-100 border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <span class="badge text-bg-danger mb-3">FINAL PROJECT</span>
+                                <h2 class="h4 card-title">Complete Point-of-Sale System</h2>
+                                <p class="card-text text-secondary">Manage products, customers, staff, inventory, and sales in one authenticated POS application.</p>
+                                <span class="btn btn-outline-danger">Open project</span>
+                            </div>
+                        </article>
+                    </a>
+                </div>
             </div>
         </main>
     </body>

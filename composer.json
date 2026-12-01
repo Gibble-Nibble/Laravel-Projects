@@ -48,6 +48,10 @@
             "@php -r \"file_exists('database/tsa4.sqlite') || touch('database/tsa4.sqlite') || exit(1);\"",
             "@php artisan migrate --database=tsa4 --path=database/migrations/tsa4 --force",
             "@php artisan db:seed --database=tsa4 --class=\"Database\\Seeders\\Tsa4Seeder\" --force",
+            "@php -r \"file_exists('database/final_project.sqlite') || touch('database/final_project.sqlite') || exit(1);\"",
+            "@php artisan migrate --database=final_project --path=database/migrations/final_project --force",
+            "@php artisan db:seed --database=final_project --class=\"Database\\Seeders\\FinalProjectSeeder\" --force",
+            "@php artisan storage:link",
             "npm install --ignore-scripts",
             "npm run build"
         ],

@@ -1,6 +1,12 @@
 <?php
 
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\FinalProjectAuthController;
+use App\Http\Controllers\FinalProjectCustomerController;
+use App\Http\Controllers\FinalProjectPageController;
+use App\Http\Controllers\FinalProjectProductController;
+use App\Http\Controllers\FinalProjectSaleController;
+use App\Http\Controllers\FinalProjectUserController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\Tfa6CustomerController;
 use App\Http\Controllers\Tfa6PageController;
@@ -92,4 +98,22 @@ Route::prefix('tsa4')->name('tsa4.')->group(function () {
     });
 
     Route::resource('tasks', Tsa4TaskController::class)->only(['index', 'show']);
+});
+
+Route::prefix('final-project')->name('final-project.')->group(function () {
+    Route::get('/login', [FinalProjectAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [FinalProjectAuthController::class, 'login'])->name('login.store');
+    Route::get('/register', [FinalProjectAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [FinalProjectAuthController::class, 'register'])->name('register.store');
+    Route::post('/logout', [FinalProjectAuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('auth:final_project')->group(function () {
+        Route::get('/', [FinalProjectPageController::class, 'index'])->name('home');
+        Route::resource('products', FinalProjectProductController::class)->except(['show']);
+        Route::resource('customers', FinalProjectCustomerController::class);
+        Route::resource('users', FinalProjectUserController::class);
+        Route::get('/sales', [FinalProjectSaleController::class, 'index'])->name('sales.index');
+        Route::get('/sales/create', [FinalProjectSaleController::class, 'create'])->name('sales.create');
+        Route::post('/sales', [FinalProjectSaleController::class, 'store'])->name('sales.store');
+    });
 });

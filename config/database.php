@@ -6,6 +6,7 @@ use Pdo\Mysql;
 $tsa3Driver = env('DB_TSA3_CONNECTION', env('DB_CONNECTION', 'sqlite'));
 $tfa8Driver = env('DB_TFA8_CONNECTION', env('DB_CONNECTION', 'sqlite'));
 $tsa4Driver = env('DB_TSA4_CONNECTION', env('DB_CONNECTION', 'sqlite'));
+$finalProjectDriver = env('DB_FINAL_PROJECT_CONNECTION', env('DB_CONNECTION', 'sqlite'));
 
 return [
 
@@ -117,6 +118,30 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('DB_TSA4_SSL_CA', env('MYSQL_ATTR_SSL_CA')),
+            ]) : [],
+        ],
+
+        'final_project' => [
+            'driver' => $finalProjectDriver,
+            'url' => env('DB_FINAL_PROJECT_URL'),
+            'database' => env(
+                'DB_FINAL_PROJECT_DATABASE',
+                $finalProjectDriver === 'sqlite' ? database_path('final_project.sqlite') : 'laravel_final_project',
+            ),
+            'host' => env('DB_FINAL_PROJECT_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('DB_FINAL_PROJECT_PORT', env('DB_PORT', '3306')),
+            'username' => env('DB_FINAL_PROJECT_USERNAME', env('DB_USERNAME', 'root')),
+            'password' => env('DB_FINAL_PROJECT_PASSWORD', env('DB_PASSWORD', '')),
+            'unix_socket' => env('DB_FINAL_PROJECT_SOCKET', env('DB_SOCKET', '')),
+            'charset' => env('DB_FINAL_PROJECT_CHARSET', env('DB_CHARSET', 'utf8mb4')),
+            'collation' => env('DB_FINAL_PROJECT_COLLATION', env('DB_COLLATION', 'utf8mb4_unicode_ci')),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'foreign_key_constraints' => env('DB_FINAL_PROJECT_FOREIGN_KEYS', true),
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                Mysql::ATTR_SSL_CA => env('DB_FINAL_PROJECT_SSL_CA', env('MYSQL_ATTR_SSL_CA')),
             ]) : [],
         ],
 
