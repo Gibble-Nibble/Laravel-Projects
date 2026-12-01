@@ -26,6 +26,7 @@ class FinalProjectWorkflowTest extends TestCase
         ])->assertExitCode(0);
 
         Storage::fake('public');
+        config(['final_project.staff_referral_code' => 'manager-only-code']);
     }
 
     public function test_authenticated_staff_can_manage_pos_data_and_record_sales_without_overselling(): void
@@ -36,6 +37,7 @@ class FinalProjectWorkflowTest extends TestCase
         $this->get(route('final-project.login'))->assertOk();
 
         $this->post(route('final-project.register.store'), [
+            'referral_code' => 'manager-only-code',
             'username' => 'owner',
             'full_name' => 'POS Owner',
             'password' => 'secure-password',
@@ -171,5 +173,45 @@ class FinalProjectWorkflowTest extends TestCase
         $this->assertAuthenticatedAs($user, 'final_project');
         $this->post(route('final-project.logout'))->assertRedirect(route('final-project.login'));
         $this->assertGuest('final_project');
+    }
+
+    public function test_staff_registration_requires_the_manager_referral_code(): void
+    {
+        $registration = [
+            'username' => 'new-staff',
+            'full_name' => 'New Staff',
+            'password' => 'secure-password',
+            'password_confirmation' => 'secure-password',
+        ];
+
+        $this->post(route('final-project.register.store'), [
+            ...$registration,
+            'referral_code' => 'wrong-code',
+        ])->assertSessionHasErrors('referral_code')
+            ->assertSessionHas('_old_input', fn (array $input): bool => ! array_key_exists('referral_code', $input));
+
+        $this->assertDatabaseCount('users', 0, 'final_project');
+
+        $this->post(route('final-project.register.store'), [
+            ...$registration,
+            'referral_code' => 'manager-only-code',
+        ])->assertRedirect(route('final-project.home'));
+
+        $this->assertDatabaseHas('users', ['username' => 'new-staff'], 'final_project');
+    }
+
+    public function test_staff_registration_is_disabled_when_the_manager_code_is_not_configured(): void
+    {
+        config(['final_project.staff_referral_code' => null]);
+
+        $this->post(route('final-project.register.store'), [
+            'referral_code' => 'any-code',
+            'username' => 'new-staff',
+            'full_name' => 'New Staff',
+            'password' => 'secure-password',
+            'password_confirmation' => 'secure-password',
+        ])->assertSessionHasErrors('referral_code');
+
+        $this->assertDatabaseCount('users', 0, 'final_project');
     }
 }

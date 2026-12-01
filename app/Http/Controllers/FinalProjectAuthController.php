@@ -55,13 +55,43 @@ class FinalProjectAuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $expectedCode = config('final_project.staff_referral_code');
+        if (! is_string($expectedCode) || $expectedCode === '') {
+            throw ValidationException::withMessages([
+                'referral_code' => 'Staff account creation is not configured. Please contact the manager.',
+            ]);
+        }
+
+        $throttleKey = Str::transliterate('final-project-register|'.$request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            throw ValidationException::withMessages([
+                'referral_code' => sprintf(
+                    'Too many registration attempts. Please try again in %d seconds.',
+                    RateLimiter::availableIn($throttleKey),
+                ),
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 60);
+
         $data = $request->validate([
+            'referral_code' => ['required', 'string', 'max:128'],
             'username' => ['required', 'string', 'max:50', 'unique:final_project.users,username'],
             'full_name' => ['required', 'string', 'max:100'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
+        if (! hash_equals($expectedCode, $data['referral_code'])) {
+            throw ValidationException::withMessages([
+                'referral_code' => 'The referral code is invalid.',
+            ]);
+        }
+
+        unset($data['referral_code']);
+
         $user = FinalProjectUser::query()->create($data);
+        RateLimiter::clear($throttleKey);
         Auth::guard('final_project')->login($user);
         $request->session()->regenerate();
 
